@@ -63,12 +63,16 @@ A note summary (a list item) carries these fields. A single note adds `custom_te
 | `status` | `draft`, `locked`, `final` or `completed`. |
 | `is_signed` / `signed_at` | Whether a clinician has signed it, and when. |
 | `origin` | Where it came from: `staff` (written by the clinic), `assistant_internal`, `assistant_external` (a draft from an outside assistant that gave its name), or `api`. |
-| `origin_assistant_name` | The name an outside assistant gave when it sent the draft, or `null`. |
+| `origin_assistant_name` | The assistant's name: `ClinikEHR AI` for a note ClinikEHR's own assistant drafted, or the name an outside assistant gave when it sent the draft, or `null`. |
 | `is_reviewed` / `reviewed_at` | Whether a clinician has reviewed it, and when. |
 | `created_at` / `updated_at` | Timestamps. |
 | `custom_template_id` | Single note only. The clinic's own template id, or `null`. |
 | `content` | Single note only. The note's text, as an object. Its shape depends on the template. |
 | `citations` | Single note only. The sources an outside assistant gave, or `null`. |
+
+<Note>
+  **Older AI notes report `origin: staff`.** AI notes saved before this release by the telehealth note-taker, and by older AI Notes flows, were saved before an origin was recorded, so they report `origin: staff` and no assistant name. The API does not return the markers the app uses to recognise them, so they cannot be told apart from notes a person wrote. AI notes saved from this release on, from the telehealth note-taker or from AI Notes, report `origin: assistant_internal` and `origin_assistant_name: ClinikEHR AI`.
+</Note>
 
 ## List a patient's notes
 

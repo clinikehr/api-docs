@@ -9,6 +9,14 @@ What a developer can build against changes here, newest first. Every entry is so
 
 Tags: **API** (a resource, scope, or endpoint) · **Sandbox** (test keys and synthetic data) · **Portal** (the developer dashboard at [developer.clinikehr.com](https://developer.clinikehr.com)) · **Webhooks** (endpoints, deliveries and the change feed) · **Billing** (workspace plans and usage).
 
+<Update label="November 23, 2026" tags={["API"]} description="Notes">
+  ## Older AI-drafted notes report the assistant as "ClinikEHR AI"
+
+  Notes that ClinikEHR's own assistant drafted before this release carried an internal identifier in `origin_assistant_name`. They now read `ClinikEHR AI`, the same as notes drafted since, in the API and in exports. Their `origin` (`assistant_internal`) is unchanged. If your code compared that field to the old identifier, compare it to `ClinikEHR AI` instead.
+
+  AI notes saved before this release by the telehealth note-taker, and by older flows, still report `origin: staff` and cannot be told apart from notes a person wrote through the API. From this release the telehealth note-taker saves new AI notes with `origin: assistant_internal` and `origin_assistant_name: ClinikEHR AI`. See [Notes](/notes).
+</Update>
+
 <Update label="November 10, 2026" tags={["Portal"]} description="Developer portal">
   ## A new dark mode in the developer portal
 
