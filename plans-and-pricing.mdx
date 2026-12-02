@@ -22,6 +22,10 @@ A **workspace** is your own account on the ClinikEHR API platform — separate f
   Exact prices and allowances are shown on the [pricing page in your dashboard](https://developer.clinikehr.com/pricing) — they are never hardcoded here, so this page can't drift from what you're actually billed. The pricing page shows both USD and NGN.
 </Info>
 
+## The Agent API
+
+Talking to a clinic's agents through the API is part of the **API add-on** on a clinic's own key (on a Team, Pharmacy Business or LIMS Business clinic), and is **included with Enterprise**. The add-on's price is on the clinic's own **Settings → API access** page, never here. A partner workspace that manages clinics buys the add-on once for every clinic linked to it. Which clinics a partner manages is set up with ClinikEHR. See [Agents](/agents).
+
 ## Being listed vs. reaching data
 
 Being found in the network search (so a clinic or partner can discover your workspace) needs only a paid ClinikEHR API plan — Essential or Enterprise. **Actually reading a clinic's own data is separate**: it also needs that clinic itself to be on a Team-level (or higher) ClinikEHR subscription. A live key can be minted and even connected to a clinic on a lower plan, but the clinic-side gate refuses the call until the clinic upgrades — see [Errors](/errors) for `plan_required`.

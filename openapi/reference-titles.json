@@ -125,5 +125,13 @@
   "listOutreachEvents": "List outreach events",
   "getOutreachEvent": "Get an outreach event",
   "listOutreachEventAttendees": "List outreach event attendees",
-  "createOutreachEventAttendee": "Check an attendee in"
+  "createOutreachEventAttendee": "Check an attendee in",
+  "listAgents": "List agents",
+  "getAgent": "Get an agent",
+  "updateAgentPublicUi": "Change an agent's public page",
+  "createAgentConversation": "Start an agent conversation",
+  "getAgentConversation": "Get an agent conversation",
+  "deleteAgentConversation": "Delete an agent conversation",
+  "createAgentMessage": "Send a message to an agent",
+  "getAgentUsage": "Get an agent's usage"
 }

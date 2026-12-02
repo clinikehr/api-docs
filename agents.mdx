@@ -1,0 +1,167 @@
+---
+title: "Agents"
+description: "Talk to a clinic's published agents from your own software: start a conversation, send messages and read the reply as JSON or a live stream, and read the transcript."
+icon: "/images/icons/plug.svg"
+---
+
+import { Availability } from '/snippets/availability.mdx';
+
+A clinic can build **agents** in ClinikEHR: assistants that answer a visitor's questions on the clinic's public page. The Agent API lets your own software hold the same conversation. Your app starts a conversation with one of the clinic's published agents, sends the visitor's messages, and gets the agent's reply back, either all at once or as a live stream.
+
+<Availability keyKind={['clinic', 'organization']} note="The Agent API is part of the API add-on on a Team, Pharmacy Business or LIMS Business clinic, and is included with Enterprise. An organization key reaches only the clinics that have linked its workspace as a partner, and only while the link is active." />
+
+| You want to | Endpoint | Permission |
+| --- | --- | --- |
+| List the clinic's agents | `GET /v1/clinics/{clinic_id}/agents` | `agents.agents:read` |
+| Read one agent | `GET /v1/clinics/{clinic_id}/agents/{agent_id}` | `agents.agents:read` |
+| Change how an agent's public page looks | `PATCH /v1/clinics/{clinic_id}/agents/{agent_id}/public-ui` | `agents.agents:manage` |
+| Start a conversation | `POST /v1/clinics/{clinic_id}/agents/{agent_id}/conversations` | `agents.conversations:write` |
+| Send a message and get the reply | `POST /v1/clinics/{clinic_id}/agents/{agent_id}/conversations/{conversation_id}/messages` | `agents.conversations:write` |
+| Read a conversation and its transcript | `GET /v1/clinics/{clinic_id}/agents/{agent_id}/conversations/{conversation_id}` | `agents.transcripts:read` |
+| Delete a conversation your key started | `DELETE /v1/clinics/{clinic_id}/agents/{agent_id}/conversations/{conversation_id}` | `agents.conversations:write` |
+| See how much an agent is used | `GET /v1/clinics/{clinic_id}/agents/{agent_id}/usage` | `agents.usage:read` |
+
+## What an agent can and cannot be asked to do
+
+The agent answers exactly as it does on the clinic's public page, with the same safety checks. If a message shows signs that the person may be in crisis, the agent does not run: the reply is the fixed support message, and the response says so with `status: "crisis"`. The agent's instructions, tools and model belong to the clinic and are never shown or changed through this API.
+
+<Warning>
+  **A sensitive agent takes no conversations through the API.** When the clinic runs an agent as a sensitive programme, every conversation route, and the page edit, answers `409` with `code: "agent_channel_not_available"`, for any key. That agent talks to people only on its hosted page and widget. Only the clinic owner can switch the sensitive-programme setting, in ClinikEHR; no key can.
+</Warning>
+
+## Find an agent
+
+```bash
+curl "https://api.clinikehr.com/v1/clinics/YOUR_CLINIC_ID/agents?status=published" \
+  -H "Authorization: Bearer ehr_live_EXAMPLEKEYID0000000000_EXAMPLESECRET…"
+```
+
+```json
+{
+  "data": [
+    {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "name": "Front desk",
+      "description": "Answers questions about hours and services",
+      "status": "published",
+      "conversation_api_available": true,
+      "public_ui": {
+        "enabled": true,
+        "slug": "front-desk-abc",
+        "sensitive_mode": false,
+        "title": "Ask us anything",
+        "accent_color": "#4f46e5",
+        "theme": "auto",
+        "suggested_prompts": ["What are your opening hours?"],
+        "retention_days": 30
+      },
+      "created_at": "2026-11-01T09:00:00Z",
+      "updated_at": "2026-11-02T09:00:00Z"
+    }
+  ],
+  "has_more": false,
+  "next_cursor": null
+}
+```
+
+`conversation_api_available` is `true` only when the agent is published, has an enabled public page, and is not a sensitive agent. Check it before you start a conversation.
+
+## Change an agent's public page
+
+`PATCH …/public-ui` changes **presentation only**: `enabled`, `title`, `headline`, `welcome_message`, `input_placeholder`, `footer_note`, `accent_color`, `theme` and `suggested_prompts`. It never changes the agent's model, tools or instructions, and it cannot change the sensitive-programme setting. Any other field is refused with `400` and named. Turning a page on is refused with `409 agent_not_ready` when the agent does not yet meet the requirements for a public page.
+
+## Have a conversation
+
+<Steps>
+  <Step title="Start it">
+    `POST …/conversations` answers `201` with the conversation. Keep its `id`.
+  </Step>
+  <Step title="Send a message">
+    `POST …/conversations/{conversation_id}/messages` with `{"message": "…"}` and an `Idempotency-Key` header. The answer is the agent's reply.
+  </Step>
+  <Step title="Repeat, then read or delete">
+    Send as many messages as you like. Read the transcript when you need it, and delete the conversation when you are done with it.
+  </Step>
+</Steps>
+
+```bash
+curl -X POST "https://api.clinikehr.com/v1/clinics/YOUR_CLINIC_ID/agents/AGENT_ID/conversations/CONVERSATION_ID/messages" \
+  -H "Authorization: Bearer ehr_live_EXAMPLEKEYID0000000000_EXAMPLESECRET…" \
+  -H "Idempotency-Key: 6f1c0a5e-77a4-4d61-9b0e-2a0d5c0b6106" \
+  -H "Content-Type: application/json" \
+  -d '{"message": "When do you open on Saturday?"}'
+```
+
+```json
+{
+  "data": {
+    "conversation_id": "22222222-2222-4222-8222-222222222222",
+    "status": "agent",
+    "reply": {
+      "seq": 2,
+      "author": "agent",
+      "kind": "message",
+      "text": "We are open from 9 to 1 on Saturdays.",
+      "created_at": "2026-11-25T10:00:02Z"
+    }
+  }
+}
+```
+
+A message is at most **4,000 characters**, and the whole request at most **16 KB**; a larger one is a `400`. The conversation is stored encrypted for the agent's retention period, the same as a conversation on the clinic's page, and ends when you delete it or the period runs out.
+
+### Streaming the reply
+
+Send `"stream": true` in the body, or the header `Accept: text/event-stream`, and the reply arrives as server-sent events as it is written:
+
+```
+event: token
+data: {"text":"We are open "}
+
+event: token
+data: {"text":"from 9 to 1 on Saturdays."}
+
+event: done
+data: {"data":{"conversation_id":"…","status":"agent","reply":{"seq":2,"author":"agent","kind":"message","text":"We are open from 9 to 1 on Saturdays.","created_at":"…"}}}
+```
+
+The stream ends with exactly one `done` event, whose `data` is the same object a JSON reply carries, or one `error` event. A `discard` event means the text sent so far must be thrown away because a safety check replaced the reply: show the `done` text instead. Refusals (a sensitive agent, a missing permission, a spending stop) come back as an ordinary JSON error before any event is sent.
+
+### Retrying safely
+
+Every message needs an `Idempotency-Key`. Send the same key and the same text again and you get the reply to THAT message back, with `"idempotent_replay": true`, and the agent is not run a second time; a later message on the same conversation never changes what an earlier key returns. Every reply is recorded, including a crisis reply and a reply held for staff approval (`status: "waiting_approval"`), so a retry finds it. The same key with different text is `409 idempotency_key_conflict`. The same key while the first request is still running, or after it failed before the agent answered, is `409 idempotency_key_reused`.
+
+If the agent cannot answer, you get `502 agent_run_failed`. Your message was stored, so sending it again with a new key adds it to the transcript a second time; read the transcript first if that matters. See [Retries and duplicates](/retries-and-idempotency).
+
+## Read the transcript
+
+`GET …/conversations/{conversation_id}` returns the conversation with its messages, oldest first. It needs `agents.transcripts:read`, works only for a non-sensitive agent, and every read is recorded in the clinic's audit trail.
+
+A clinic's own key reads transcripts with the API add-on or on Enterprise. An organization key reaches the Agent API only for a clinic that has linked its workspace as a partner (see below), and a link carries only `agents.agents:read`, `agents.agents:manage` and `agents.usage:read`. To read transcripts, the organization also needs a connection the clinic's owner approved for `agents.transcripts:read`, on an Enterprise clinic, with a patient-data approval naming **Agent conversations and transcripts**. See [Getting access to patient data](/patient-data-access). An organization the clinic has connected but not linked as a partner gets `404 not_found`: the Agent API is for the clinic's own keys and its linked partners.
+
+Your key can send messages to, and delete, only the conversations **that same key** started. A conversation another key started, and one a visitor had on the clinic's page, are `404` to your key. If a legal hold applies, `DELETE` answers `202` with `held: true`: the request is recorded and carried out when the hold is lifted.
+
+## Usage
+
+`GET …/usage?from=2026-11-01&to=2026-11-24` returns one row per day with `conversations`, `turns` and `credits` (agent credits used). It carries no message text, no visitor and no price. The range is at most 366 days and defaults to the last 30.
+
+## Events
+
+Agents use the same [events and webhooks](/events) as the rest of the API. The four event types carry ids only, never text, and nothing is sent for a sensitive agent. Read the text with the transcript route.
+
+| `type` | `data` | Needs the permission |
+| --- | --- | --- |
+| `agent.conversation.started` | `id` (the conversation), `agent_id` | `agents.transcripts:read` |
+| `agent.conversation.handoff_requested` | `id`, `agent_id` | `agents.transcripts:read` |
+| `agent.conversation.ended` | `id`, `agent_id` | `agents.transcripts:read` |
+| `agent.message.created` | `id` (the message), `conversation_id`, `agent_id` | `agents.transcripts:read` |
+
+## Partners that manage clinics
+
+A workspace the platform has enabled to manage clinics reaches only the clinics linked to it, and only while the link is active. A clinic that is not linked to your workspace, a clinic linked to another partner, and an agent that does not exist all return the same `404 not_found`. The difference would tell you which clinics exist. While a clinic is paused because the partner's subscription is unpaid, every call for it is `404` too, whichever connection you hold; the clinic's own keys are not affected. Sandbox keys always receive `404` here: the Agent API has no sandbox.
+
+## Limits
+
+- Sending a message has its own, lower per-key limit than the general one, because each message runs the agent. See [Rate limits](/rate-limits#sending-messages-to-an-agent).
+- Messages are limited to 4,000 characters and requests to 16 KB.
+- A clinic's agent credits and spending limits apply exactly as they do on its public page. When one stops the turn, the answer is `409 agent_unavailable` and the agent is not run. See [Errors](/errors).

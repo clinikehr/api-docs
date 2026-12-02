@@ -30,6 +30,10 @@ Some routes that do heavy work, such as starting an import, also have a tighter 
 several organizations has a limit per connection. A refusal from one of those names it with `limit_kind` (for example
 `"route"`).
 
+## Sending messages to an agent
+
+Every message you send to an [agent](/agents) runs the agent, so that route has its own, lower bucket per key: **10 messages in a burst, refilling at 10 a minute**, on top of the key's general limit. A refusal names it with `limit_kind: "route"` and a `Retry-After`. Reading, listing and starting conversations use the general limit only. Messages are also limited to 4,000 characters and requests to 16 KB.
+
 ## Reading the headers
 
 Every response, including a refusal, carries headers telling you where you stand:

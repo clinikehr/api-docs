@@ -9,6 +9,21 @@ What a developer can build against changes here, newest first. Every entry is so
 
 Tags: **API** (a resource, scope, or endpoint) · **Sandbox** (test keys and synthetic data) · **Portal** (the developer dashboard at [developer.clinikehr.com](https://developer.clinikehr.com)) · **Webhooks** (endpoints, deliveries and the change feed) · **Billing** (workspace plans and usage).
 
+<Update label="December 2, 2026" tags={["API", "Webhooks", "Portal"]} description="Agents">
+  ## Talk to a clinic's agents from your own software
+
+  Your app can now hold a conversation with one of a clinic's published agents: start a conversation, send messages, and read the reply as JSON or as a live stream. Read the transcript, delete the conversations your key started, and see how much an agent is used. See [Agents](/agents).
+
+  - **Eight new endpoints** under `/v1/clinics/{clinic_id}/agents`: list and read agents, change an agent's public page, start, read and delete a conversation, send a message, and read usage.
+  - **Five new permissions**: `agents.agents:read`, `agents.agents:manage`, `agents.conversations:write`, `agents.transcripts:read` and `agents.usage:read`. The two that reach conversation text need the new **Agent conversations and transcripts** kind of patient data. See [Permissions](/permissions).
+  - **A sensitive agent takes no conversations through the API.** Every conversation route answers `409` with `agent_channel_not_available`. See [Errors](/errors).
+  - **Messages are safe to retry.** Send an `Idempotency-Key` and a repeat returns the first reply instead of running the agent again. Messages have their own, lower rate limit. See [Rate limits](/rate-limits#sending-messages-to-an-agent).
+  - **Four new events**: `agent.conversation.started`, `agent.conversation.handoff_requested`, `agent.conversation.ended` and `agent.message.created`. They carry ids only. See [Events](/events).
+  - **Included with Enterprise, and part of the API add-on** on a Team, Pharmacy Business or LIMS Business clinic. An organization key reaches only the clinics that have linked its workspace as a partner, and only while the link is active. See [Plans and pricing](/plans-and-pricing#the-agent-api).
+  - The TypeScript and Python clients include the new endpoints from **version 0.5.0** (`npm install @clinikehr/api@0.5.0` or `pip install clinikehr==0.5.0`), and so does the Postman collection. Code written for 0.4.0 keeps working unchanged.
+  - **A time held for a patient is refused with `slot_taken`.** When a clinic offers a missed patient a new time, that time is held for them; creating or moving another appointment onto it answers `409 slot_taken` with the `detail` "That time is held for a follow-up offer." See [Errors](/errors).
+</Update>
+
 <Update label="November 23, 2026" tags={["API"]} description="Notes">
   ## Older AI-drafted notes report the assistant as "ClinikEHR AI"
 

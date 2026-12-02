@@ -52,6 +52,11 @@ Every error response is `application/problem+json` — a small, consistent JSON 
 | `activation_requires_staff` | `409` | You asked for a coverage to be active. Only the clinic's staff can activate one, by confirming it. See [Insurance](/insurance#a-coverage-you-add-is-not-active-until-staff-confirm-it). |
 | `care_provider_clinic_managed` | `409` | You tried to change or remove an outside care provider your app did not add. Only the clinic can change it. The contact stays readable, and its `editable` field is `false`. See [Outside care providers](/care-providers#you-change-only-what-your-app-added). |
 | `insurance_region_unsupported` | `409` | The clinic uses the US insurance setup, which the HMO insurance routes never serve. See [Insurance for HMOs and insurers](/insurance-hmos). |
+| `agent_channel_not_available` | `409` | The agent runs as a sensitive programme, so it takes no conversations through the API (and its page cannot be edited here). See [Agents](/agents). |
+| `agent_not_ready` | `409` | The agent is not published, has no enabled public page, or does not meet the requirements for one. |
+| `conversation_not_open` | `409` | The conversation has ended or is being deleted. Start a new one. |
+| `agent_unavailable` | `409` | The clinic's agent credits or spending limit stop this message. The agent was not run. |
+| `agent_run_failed` | `502` | The agent could not produce a reply this time. Your message was stored, so sending it again with a new `Idempotency-Key` adds it to the transcript a second time. |
 | `hmo_not_linked` | `403` | The action belongs to an insurer (read its claims, vet them, decide authorizations, report a payment) and the clinic has not linked your organization to an insurer. The clinic does this under **Settings → API access → Insurer links**. See [Insurance for HMOs and insurers](/insurance-hmos). |
 | `note_not_editable` | `409` | You tried to change a visit (or a note) that your app can no longer change: a clinician has edited the draft since your app opened it, or has signed or finalised it. Read it again to see what the clinic recorded. See [Encounters](/encounters#change-a-visits-details). |
 | `agreement_required` | `403` | The data-protection addendum (for an organization's key) or the API data agreement (for a clinic's own key) has not been accepted in its current version. |
@@ -71,7 +76,7 @@ Every error response is `application/problem+json` — a small, consistent JSON 
 | `hazard_location_required` | `400` | This item can only be moved to a location rated for it. See [Inventory](/inventory). |
 | `idempotency_key_conflict` | `409` | You reused an `Idempotency-Key` for a different request. Use a new key for a new request. See [Retries and idempotency](/retries-and-idempotency). |
 | `idempotency_key_reused` | `409` | A request with this `Idempotency-Key` is still being processed. Wait, then retry with the same key to get its answer. See [Retries and idempotency](/retries-and-idempotency). |
-| `slot_taken` | `409` | The clinician already has an appointment that overlaps this time. Pick another slot. See [Appointments](/appointments). |
+| `slot_taken` | `409` | The clinician already has an appointment that overlaps this time, or the time is held for a patient the clinic offered it to (then `detail` is "That time is held for a follow-up offer."). Pick another slot. See [Appointments](/appointments). |
 | `no_provider_available` | `409` | No clinician who offers this service is free at that time. See [Appointments](/appointments). |
 | `out_of_office` | `409` | The clinician's calendar is blocked at that time. See [Appointments](/appointments). |
 | `invalid_status_transition` | `409` | The record cannot move to that status from the one it is in now. |

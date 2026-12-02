@@ -99,6 +99,7 @@
               "dispensing",
               "prescription-pickups",
               "outreach-events",
+              "agents",
               "pharmacy-listings",
               "crm",
               "events",
@@ -391,6 +392,19 @@
             "group": "FHIR",
             "pages": [
               "GET /v1/metadata"
+            ]
+          },
+          {
+            "group": "Agents",
+            "pages": [
+              "GET /v1/clinics/{clinic_id}/agents",
+              "GET /v1/clinics/{clinic_id}/agents/{agent_id}",
+              "PATCH /v1/clinics/{clinic_id}/agents/{agent_id}/public-ui",
+              "POST /v1/clinics/{clinic_id}/agents/{agent_id}/conversations",
+              "GET /v1/clinics/{clinic_id}/agents/{agent_id}/conversations/{conversation_id}",
+              "DELETE /v1/clinics/{clinic_id}/agents/{agent_id}/conversations/{conversation_id}",
+              "POST /v1/clinics/{clinic_id}/agents/{agent_id}/conversations/{conversation_id}/messages",
+              "GET /v1/clinics/{clinic_id}/agents/{agent_id}/usage"
             ]
           }
         ]

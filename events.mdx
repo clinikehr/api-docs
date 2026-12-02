@@ -79,10 +79,14 @@ curl "https://api.clinikehr.com/v1/clinics/YOUR_CLINIC_ID/events?after_seq=42&li
 | `insurance.pa.requested`, `insurance.pa.decided` | `pa_id`, `request_number`, `insurance_company_id`, `status`, `estimated_cost`, `approved_amount` | `insurance.pa:read` |
 | `prescription_pickup.collected` | `id` (the pickup) | `pickups:read` |
 | `outreach_event.attendee_checked_in` | `id` (the attendee) | `outreach:read` |
+| `agent.conversation.started`, `agent.conversation.handoff_requested`, `agent.conversation.ended` | `id` (the conversation), `agent_id` | `agents.transcripts:read` |
+| `agent.message.created` | `id` (the message), `conversation_id`, `agent_id` | `agents.transcripts:read` |
 
 `listing.freshness.changed` means the clinic's till has stopped (or started again) reporting stock. It is sent once
 per clinic when that changes, not once per item. When it goes stale, bands for that clinic's items are `unknown` until
 the till reports again. See [Stock bands](/stock-bands#the-one-place-a-band-is-unknown-network-search).
+
+An `agent.*` event names the conversation and the agent and nothing else, and none is sent for a sensitive agent. Read the text with the transcript route in [Agents](/agents#events).
 
 An organization linked to an insurer sees an `insurance.*` event only for its **own** insurer records. See [Insurance for HMOs and insurers](/insurance-hmos#events).
 

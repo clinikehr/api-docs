@@ -7574,6 +7574,263 @@ components:
         origin_assistant_name:
           type: string
           maxLength: 200
+    AgentPublicUi:
+      type: object
+      description: The agent's public page settings. Null when the agent has no public page.
+      required:
+        - enabled
+        - sensitive_mode
+      properties:
+        enabled:
+          type: boolean
+        slug:
+          type: string
+        sensitive_mode:
+          type: boolean
+          description: True when the clinic runs this agent as a sensitive programme. Only the clinic owner can change this, in ClinikEHR. A sensitive agent takes no conversations through the API.
+        title:
+          type:
+            - string
+            - "null"
+        headline:
+          type:
+            - string
+            - "null"
+        welcome_message:
+          type:
+            - string
+            - "null"
+        input_placeholder:
+          type:
+            - string
+            - "null"
+        footer_note:
+          type:
+            - string
+            - "null"
+        accent_color:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        theme:
+          type: string
+          enum:
+            - light
+            - dark
+            - auto
+        suggested_prompts:
+          type: array
+          items:
+            type: string
+        retention_days:
+          type: integer
+          minimum: 0
+          maximum: 90
+    Agent:
+      type: object
+      required:
+        - id
+        - name
+        - status
+        - conversation_api_available
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type:
+            - string
+            - "null"
+        status:
+          type: string
+          enum:
+            - draft
+            - published
+            - archived
+        conversation_api_available:
+          type: boolean
+          description: True when conversations can be started on this agent through the API. False for an agent that is not published, has no enabled public page, or runs as a sensitive programme.
+        public_ui:
+          oneOf:
+            - $ref: "#/components/schemas/AgentPublicUi"
+            - type: "null"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    AgentPublicUiUpdate:
+      type: object
+      description: Presentation fields only. A model, a tool or the sensitive-programme setting cannot be changed here.
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        enabled:
+          type: boolean
+        title:
+          type:
+            - string
+            - "null"
+          maxLength: 120
+        headline:
+          type:
+            - string
+            - "null"
+          maxLength: 200
+        welcome_message:
+          type:
+            - string
+            - "null"
+          maxLength: 1000
+        input_placeholder:
+          type: string
+          minLength: 1
+          maxLength: 120
+        footer_note:
+          type:
+            - string
+            - "null"
+          maxLength: 500
+        accent_color:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        theme:
+          type: string
+          enum:
+            - light
+            - dark
+            - auto
+        suggested_prompts:
+          type: array
+          maxItems: 6
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+    AgentMessage:
+      type: object
+      required:
+        - seq
+        - author
+        - kind
+        - text
+        - created_at
+      properties:
+        seq:
+          type: integer
+          minimum: 1
+        author:
+          type: string
+          enum:
+            - visitor
+            - agent
+            - system
+        kind:
+          type: string
+          enum:
+            - message
+            - crisis_card
+            - notice
+        text:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    AgentConversation:
+      type: object
+      required:
+        - id
+        - agent_id
+        - status
+        - turn_count
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        agent_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - agent
+            - waiting_human
+            - human
+            - resolved
+            - ended
+        turn_count:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        last_message_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          description: The transcript, oldest first. Present only on the read-one route, and only for a key with the transcripts scope.
+          items:
+            $ref: "#/components/schemas/AgentMessage"
+    AgentMessageCreate:
+      type: object
+      required:
+        - message
+      additionalProperties: false
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        stream:
+          type: boolean
+          description: "Send true, or an `Accept: text/event-stream` header, to receive the reply as a stream of events."
+    AgentMessageReply:
+      type: object
+      required:
+        - conversation_id
+        - status
+        - reply
+      properties:
+        conversation_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - agent
+            - waiting_human
+            - human
+            - resolved
+            - ended
+            - crisis
+        reply:
+          $ref: "#/components/schemas/AgentMessage"
+    AgentUsageDay:
+      type: object
+      required:
+        - day
+        - conversations
+        - turns
+        - credits
+      properties:
+        day:
+          type: string
+          format: date
+        conversations:
+          type: integer
+        turns:
+          type: integer
+        credits:
+          type: number
+          description: Agent credits used that day. A count, never a price.
   parameters:
     IdempotencyKeyRequired:
       name: Idempotency-Key
@@ -15264,5 +15521,492 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/clinics/{clinic_id}/agents:
+    get:
+      operationId: listAgents
+      tags:
+        - Agents
+      summary: List agents
+      description: |-
+        **Permission:** `agents.agents:read`
+
+        List this clinic's agents.
+
+        Names, status and the public page settings. Nothing an agent was configured with beyond that (its instructions, tools and model) is returned.
+      security:
+        - ApiKey: []
+      parameters:
+        - name: clinic_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - draft
+              - published
+              - archived
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+        - name: starting_after
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - has_more
+                  - next_cursor
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Agent"
+                  has_more:
+                    type: boolean
+                  next_cursor:
+                    type:
+                      - string
+                      - "null"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/clinics/{clinic_id}/agents/{agent_id}:
+    get:
+      operationId: getAgent
+      tags:
+        - Agents
+      summary: Get an agent
+      security:
+        - ApiKey: []
+      parameters:
+        - name: clinic_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: agent_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Agent"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+      description: |-
+        **Permission:** `agents.agents:read`
+
+        Read one agent.
+  /v1/clinics/{clinic_id}/agents/{agent_id}/public-ui:
+    patch:
+      operationId: updateAgentPublicUi
+      tags:
+        - Agents
+      summary: Change an agent's public page
+      description: |-
+        **Permission:** `agents.agents:manage`
+
+        Change how an agent's public page looks and whether it is on.
+
+        Presentation fields only. It never changes the model, the tools or the agent's instructions, and it cannot turn the sensitive-programme setting on or off: the clinic owner does that in ClinikEHR. A sensitive agent's page cannot be edited here at all (409 `agent_channel_not_available`).
+      security:
+        - ApiKey: []
+      parameters:
+        - name: clinic_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: agent_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgentPublicUiUpdate"
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Agent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/clinics/{clinic_id}/agents/{agent_id}/conversations:
+    post:
+      operationId: createAgentConversation
+      tags:
+        - Agents
+      summary: Start an agent conversation
+      description: |-
+        **Permission:** `agents.conversations:write`
+
+        Start a conversation with an agent.
+
+        The conversation is stored the way a public-page conversation is: encrypted, kept for the agent's retention period, and deletable. An agent that runs as a sensitive programme refuses with 409 `agent_channel_not_available`. So does an agent that is not published or has no enabled public page (`agent_not_ready`).
+      security:
+        - ApiKey: []
+      parameters:
+        - name: clinic_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: agent_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AgentConversation"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/clinics/{clinic_id}/agents/{agent_id}/conversations/{conversation_id}:
+    get:
+      operationId: getAgentConversation
+      tags:
+        - Agents
+      summary: Get an agent conversation
+      description: |-
+        **Permission:** `agents.transcripts:read`
+
+        Read a conversation and its transcript.
+
+        Needs the transcripts scope. The transcript is returned only for a non-sensitive agent. A clinic's own key reads it with the API add-on or on Enterprise. An organization key reaches the Agent API only for a clinic that has LINKED its workspace as a partner (any other clinic, and a connected organization the clinic has not linked, answer 404), and a link carries only the three non-patient scopes: the transcript scope needs a connection the clinic's owner approved itself, on an Enterprise clinic, with a patient-data approval naming agent transcripts. Every read is recorded in the clinic's audit trail.
+      security:
+        - ApiKey: []
+      parameters:
+        - name: clinic_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: agent_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: conversation_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AgentConversation"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    delete:
+      operationId: deleteAgentConversation
+      tags:
+        - Agents
+      summary: Delete an agent conversation
+      description: |-
+        **Permission:** `agents.conversations:write`
+
+        Delete a conversation.
+
+        Removes the conversation and its messages. Only a conversation THE SAME KEY started can be deleted: another key's conversation, and a visitor's conversation on the clinic's page, answer 404. When a legal hold applies to the clinic or the patient the conversation belongs to, nothing is deleted yet: the request is recorded and carried out when the hold is lifted (answered 202 with `held: true`).
+      security:
+        - ApiKey: []
+      parameters:
+        - name: clinic_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: agent_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: conversation_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "202":
+          description: A legal hold applies. Recorded, not yet deleted.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                      - id
+                      - held
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      held:
+                        type: boolean
+        "204":
+          description: Deleted.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/clinics/{clinic_id}/agents/{agent_id}/conversations/{conversation_id}/messages:
+    post:
+      operationId: createAgentMessage
+      tags:
+        - Agents
+      summary: Send a message to an agent
+      description: |-
+        **Permission:** `agents.conversations:write`
+
+        Send a message and get the agent's reply.
+
+        The reply comes back as JSON, or as a stream of server-sent events when the body says `stream: true` or the request sends `Accept: text/event-stream`. The stream carries `token` events and ends with one `done` event whose data is the same object the JSON response carries. The same safety checks that protect the public page run first, including the crisis screen. Only a conversation THE SAME KEY started takes messages (another key's, and a visitor's on the clinic's page, answer 404). The `Idempotency-Key` header is REQUIRED: sending the same key again returns the reply to THAT message and does not run the agent a second time; if the first attempt produced no reply the same key answers 409 `idempotency_key_reused`. A reply held for staff approval and a crisis reply are recorded and replayed like any other. If the agent cannot answer you get 502 `agent_run_failed`: your message was stored, and sending it again with a new key adds it to the transcript a second time. Messages are limited to 4,000 characters and the request body to 16 KB (a larger one is a 400). A sensitive agent refuses with 409 `agent_channel_not_available`. A sandbox key always answers 404: the Agent API has no sandbox.
+      security:
+        - ApiKey: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKeyRequired"
+        - name: clinic_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: agent_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: conversation_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgentMessageCreate"
+      responses:
+        "200":
+          description: The agent's reply.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AgentMessageReply"
+                  idempotent_replay:
+                    type: boolean
+                    description: Present and true when this Idempotency-Key was already used and the first reply is returned.
+            text/event-stream:
+              schema:
+                type: string
+                description: "Server-sent events: `token` ({text}), then `done` (the same object as the JSON `data`), or `error`."
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "502":
+          description: The agent could not produce a reply this time (`agent_run_failed`). The message was stored; a new Idempotency-Key sends it again.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /v1/clinics/{clinic_id}/agents/{agent_id}/usage:
+    get:
+      operationId: getAgentUsage
+      tags:
+        - Agents
+      summary: Get an agent's usage
+      description: |-
+        **Permission:** `agents.usage:read`
+
+        Counts of an agent's conversations and turns, by day.
+
+        Counts and agent credits only. No text, no visitor, no price.
+      security:
+        - ApiKey: []
+      parameters:
+        - name: clinic_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: agent_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AgentUsageDay"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
         "429":
           $ref: "#/components/responses/TooManyRequests"

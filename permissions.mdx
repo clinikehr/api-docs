@@ -78,6 +78,7 @@ An organization is approved by **kind of data**; each kind covers these scopes:
 | Dispensing history | `dispensing:read` |
 | Prescription pickups | `pickups:read`, `pickups:write` |
 | Outreach events | `outreach:read`, `outreach:write` |
+| Agent conversations and transcripts | `agents.conversations:write`, `agents.transcripts:read` |
 
 | Scope | Read/write | Gives you |
 | --- | --- | --- |
@@ -99,6 +100,18 @@ An organization is approved by **kind of data**; each kind covers these scopes:
 | `dispensing:read` | Read-only | The dispensing history of an enrollee you are linked to, and the refill and duplicate-dispensing flags a pharmacist has recorded for linked enrollees. Never a price, never another customer, never a staff member's name. |
 | `pickups:read` / `pickups:write` | Read / write | Prescription pickup records: who collected, counselling, the clinic's own questions and answers, and whether a signature is on file; write **sends a pickup collection for clinician review**. The signature image is never returned, and `agent_name` is never shown to an organization — see [Prescription pickups](/prescription-pickups). |
 | `outreach:read` / `outreach:write` | Read / write | Outreach (screening-day) events, their stations and who is checked in; write **sends a check-in for clinician review**, for an existing patient only — see [Outreach events](/outreach-events). |
+| `agents.conversations:write` | Write | Start a conversation with a clinic's published agent, send messages in the conversations your key started, and delete them. A sensitive agent takes no conversations through the API — see [Agents](/agents). |
+| `agents.transcripts:read` | Read-only | The transcript of an agent conversation, and the agent events that say one started, ended or gained a message. Never a sensitive agent's. An organization reads it only for an Enterprise clinic that has linked it as a partner and approved the scope on its own connection — see [Agents](/agents#read-the-transcript). |
+
+## Agent scopes — no patient data
+
+These three scopes carry no conversation text. They need the clinic to have the API add-on or Enterprise, and an organization reaches only the clinics a partner link names.
+
+| Scope | Read/write | Gives you |
+| --- | --- | --- |
+| `agents.agents:read` | Read-only | The clinic's agents: name, status and the public page settings. Never an agent's instructions, tools or model. |
+| `agents.agents:manage` | Write | Change how an agent's public page looks and whether it is on. Presentation only: never a model, a tool, or the sensitive-programme setting — see [Agents](/agents#change-an-agents-public-page). |
+| `agents.usage:read` | Read-only | Counts of an agent's conversations and turns by day, and the agent credits used. No text and no price. |
 
 ## Listing scopes — the pharmacy network
 
