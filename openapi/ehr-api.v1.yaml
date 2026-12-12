@@ -7930,7 +7930,7 @@ paths:
                 $ref: "#/components/schemas/Me"
               example:
                 key_id: key_01H...
-                clinic_id: 45715198-88e4-498c-8271-57e652c60246
+                clinic_id: 00000000-0000-4000-8000-000000000001
                 environment: live
                 scopes:
                   - inventory.items:read
@@ -7979,7 +7979,7 @@ paths:
                       - "null"
               example:
                 data:
-                  - clinic_id: 45715198-88e4-498c-8271-57e652c60246
+                  - clinic_id: 00000000-0000-4000-8000-000000000001
                     clinic_name: City Medical Center
                     environment: live
                     granted_scopes:
@@ -8605,7 +8605,7 @@ paths:
                       - "null"
               example:
                 data:
-                  - clinic_id: 45715198-88e4-498c-8271-57e652c60246
+                  - clinic_id: 00000000-0000-4000-8000-000000000001
                     display_name: SANDBOX Pharmacy 01
                     address_line1: 1 Sandbox Close
                     address_line2: null
@@ -8672,7 +8672,7 @@ paths:
                       $ref: "#/components/schemas/ListingSearchResult"
               example:
                 data:
-                  - clinic_id: 45715198-88e4-498c-8271-57e652c60246
+                  - clinic_id: 00000000-0000-4000-8000-000000000001
                     display_name: SANDBOX Pharmacy 01
                     item_id: 9c1e6f2a-9b2b-4a36-8f6a-2f7b1e8b9a02
                     match: text
@@ -8705,7 +8705,7 @@ paths:
             example:
               item:
                 q: Paracetamol
-              clinic_id: 45715198-88e4-498c-8271-57e652c60246
+              clinic_id: 00000000-0000-4000-8000-000000000001
               outcome: confirmed_available
       responses:
         "200":
@@ -8832,7 +8832,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ListingProfile"
               example:
-                clinic_id: 45715198-88e4-498c-8271-57e652c60246
+                clinic_id: 00000000-0000-4000-8000-000000000001
                 display_name: SANDBOX Pharmacy 01
                 address_line1: 1 Sandbox Close
                 address_line2: null

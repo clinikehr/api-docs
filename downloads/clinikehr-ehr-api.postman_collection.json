@@ -175,7 +175,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"key_id\": \"key_01H...\",\n  \"clinic_id\": \"45715198-88e4-498c-8271-57e652c60246\",\n  \"environment\": \"live\",\n  \"scopes\": [\n    \"inventory.items:read\",\n    \"inventory.availability:read\"\n  ],\n  \"org_id\": null,\n  \"sandbox\": false\n}",
+              "body": "{\n  \"key_id\": \"key_01H...\",\n  \"clinic_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"environment\": \"live\",\n  \"scopes\": [\n    \"inventory.items:read\",\n    \"inventory.availability:read\"\n  ],\n  \"org_id\": null,\n  \"sandbox\": false\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -405,7 +405,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": [\n    {\n      \"clinic_id\": \"45715198-88e4-498c-8271-57e652c60246\",\n      \"clinic_name\": \"City Medical Center\",\n      \"environment\": \"live\",\n      \"granted_scopes\": [\n        \"inventory.items:read\"\n      ],\n      \"connected_at\": \"2026-09-28T10:00:00Z\",\n      \"expires_at\": null,\n      \"sandbox\": false\n    }\n  ],\n  \"has_more\": false,\n  \"next_cursor\": null\n}",
+              "body": "{\n  \"data\": [\n    {\n      \"clinic_id\": \"00000000-0000-4000-8000-000000000001\",\n      \"clinic_name\": \"City Medical Center\",\n      \"environment\": \"live\",\n      \"granted_scopes\": [\n        \"inventory.items:read\"\n      ],\n      \"connected_at\": \"2026-09-28T10:00:00Z\",\n      \"expires_at\": null,\n      \"sandbox\": false\n    }\n  ],\n  \"has_more\": false,\n  \"next_cursor\": null\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -10484,7 +10484,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": [\n    {\n      \"clinic_id\": \"45715198-88e4-498c-8271-57e652c60246\",\n      \"display_name\": \"SANDBOX Pharmacy 01\",\n      \"address_line1\": \"1 Sandbox Close\",\n      \"address_line2\": null,\n      \"city\": \"Lagos\",\n      \"region\": \"Lagos\",\n      \"country\": \"NG\",\n      \"postal_code\": \"100001\",\n      \"pin\": {\n        \"lat\": 6.51,\n        \"lng\": 3.31\n      },\n      \"phone\": \"+2348000000001\",\n      \"hours\": {\n        \"monday\": {\n          \"open\": \"09:00\",\n          \"close\": \"18:00\",\n          \"is_closed\": false\n        }\n      },\n      \"open_now\": true\n    }\n  ],\n  \"has_more\": false,\n  \"next_cursor\": null\n}",
+              "body": "{\n  \"data\": [\n    {\n      \"clinic_id\": \"00000000-0000-4000-8000-000000000001\",\n      \"display_name\": \"SANDBOX Pharmacy 01\",\n      \"address_line1\": \"1 Sandbox Close\",\n      \"address_line2\": null,\n      \"city\": \"Lagos\",\n      \"region\": \"Lagos\",\n      \"country\": \"NG\",\n      \"postal_code\": \"100001\",\n      \"pin\": {\n        \"lat\": 6.51,\n        \"lng\": 3.31\n      },\n      \"phone\": \"+2348000000001\",\n      \"hours\": {\n        \"monday\": {\n          \"open\": \"09:00\",\n          \"close\": \"18:00\",\n          \"is_closed\": false\n        }\n      },\n      \"open_now\": true\n    }\n  ],\n  \"has_more\": false,\n  \"next_cursor\": null\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -10815,7 +10815,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": [\n    {\n      \"clinic_id\": \"45715198-88e4-498c-8271-57e652c60246\",\n      \"display_name\": \"SANDBOX Pharmacy 01\",\n      \"item_id\": \"9c1e6f2a-9b2b-4a36-8f6a-2f7b1e8b9a02\",\n      \"match\": \"text\",\n      \"band\": \"in_stock\",\n      \"distance_km\": 1.2,\n      \"as_of\": \"2026-09-20T10:00:00Z\"\n    }\n  ]\n}",
+              "body": "{\n  \"data\": [\n    {\n      \"clinic_id\": \"00000000-0000-4000-8000-000000000001\",\n      \"display_name\": \"SANDBOX Pharmacy 01\",\n      \"item_id\": \"9c1e6f2a-9b2b-4a36-8f6a-2f7b1e8b9a02\",\n      \"match\": \"text\",\n      \"band\": \"in_stock\",\n      \"distance_km\": 1.2,\n      \"as_of\": \"2026-09-20T10:00:00Z\"\n    }\n  ]\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -11084,7 +11084,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"item\": {\n    \"q\": \"Paracetamol\"\n  },\n  \"clinic_id\": \"45715198-88e4-498c-8271-57e652c60246\",\n  \"outcome\": \"confirmed_available\"\n}",
+              "raw": "{\n  \"item\": {\n    \"q\": \"Paracetamol\"\n  },\n  \"clinic_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"outcome\": \"confirmed_available\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -11126,7 +11126,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"item\": {\n    \"q\": \"Paracetamol\"\n  },\n  \"clinic_id\": \"45715198-88e4-498c-8271-57e652c60246\",\n  \"outcome\": \"confirmed_available\"\n}",
+                  "raw": "{\n  \"item\": {\n    \"q\": \"Paracetamol\"\n  },\n  \"clinic_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"outcome\": \"confirmed_available\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -11179,7 +11179,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"item\": {\n    \"q\": \"Paracetamol\"\n  },\n  \"clinic_id\": \"45715198-88e4-498c-8271-57e652c60246\",\n  \"outcome\": \"confirmed_available\"\n}",
+                  "raw": "{\n  \"item\": {\n    \"q\": \"Paracetamol\"\n  },\n  \"clinic_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"outcome\": \"confirmed_available\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -11232,7 +11232,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"item\": {\n    \"q\": \"Paracetamol\"\n  },\n  \"clinic_id\": \"45715198-88e4-498c-8271-57e652c60246\",\n  \"outcome\": \"confirmed_available\"\n}",
+                  "raw": "{\n  \"item\": {\n    \"q\": \"Paracetamol\"\n  },\n  \"clinic_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"outcome\": \"confirmed_available\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -11285,7 +11285,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"item\": {\n    \"q\": \"Paracetamol\"\n  },\n  \"clinic_id\": \"45715198-88e4-498c-8271-57e652c60246\",\n  \"outcome\": \"confirmed_available\"\n}",
+                  "raw": "{\n  \"item\": {\n    \"q\": \"Paracetamol\"\n  },\n  \"clinic_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"outcome\": \"confirmed_available\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -11338,7 +11338,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"item\": {\n    \"q\": \"Paracetamol\"\n  },\n  \"clinic_id\": \"45715198-88e4-498c-8271-57e652c60246\",\n  \"outcome\": \"confirmed_available\"\n}",
+                  "raw": "{\n  \"item\": {\n    \"q\": \"Paracetamol\"\n  },\n  \"clinic_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"outcome\": \"confirmed_available\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -11941,7 +11941,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"clinic_id\": \"45715198-88e4-498c-8271-57e652c60246\",\n  \"display_name\": \"SANDBOX Pharmacy 01\",\n  \"address_line1\": \"1 Sandbox Close\",\n  \"address_line2\": null,\n  \"city\": \"Lagos\",\n  \"region\": \"Lagos\",\n  \"country\": \"NG\",\n  \"postal_code\": \"100001\",\n  \"pin\": {\n    \"lat\": 6.51,\n    \"lng\": 3.31\n  },\n  \"phone\": \"+2348000000001\",\n  \"hours\": {\n    \"monday\": {\n      \"open\": \"09:00\",\n      \"close\": \"18:00\",\n      \"is_closed\": false\n    }\n  },\n  \"price_opt_in\": false,\n  \"profile_completed_at\": \"2026-09-20T10:00:00Z\",\n  \"updated_at\": \"2026-09-20T10:00:00Z\"\n}",
+              "body": "{\n  \"clinic_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"display_name\": \"SANDBOX Pharmacy 01\",\n  \"address_line1\": \"1 Sandbox Close\",\n  \"address_line2\": null,\n  \"city\": \"Lagos\",\n  \"region\": \"Lagos\",\n  \"country\": \"NG\",\n  \"postal_code\": \"100001\",\n  \"pin\": {\n    \"lat\": 6.51,\n    \"lng\": 3.31\n  },\n  \"phone\": \"+2348000000001\",\n  \"hours\": {\n    \"monday\": {\n      \"open\": \"09:00\",\n      \"close\": \"18:00\",\n      \"is_closed\": false\n    }\n  },\n  \"price_opt_in\": false,\n  \"profile_completed_at\": \"2026-09-20T10:00:00Z\",\n  \"updated_at\": \"2026-09-20T10:00:00Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
